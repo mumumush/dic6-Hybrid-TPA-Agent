@@ -1,0 +1,226 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\title{Hybrid Technical \& Price Action Agent (Hybrid TPA-Agent): Integrating Deterministic Supply-Demand Zones, Calibrated Win-Rate Prediction, and LLM Reasoning}
+
+% Note: Team members and student IDs from project slides.
+% You may adjust Romanized English spellings below if needed.
+\author{
+\IEEEauthorblockN{
+Po-An Chen (7115056027),
+Chia-Min Hou (7114056115),
+Wei-Shuo Chen (7114056063),
+Mu-Te Chen (7114068027),
+Fu-Mian Ku (7115068026)
+}
+\IEEEauthorblockA{
+Final Project Repository: \url{https://github.com/mumumush/dic6-Hybrid-TPA-Agent}
+}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In high-volatility short-term and intraday financial markets, non-professional traders frequently face information overload, indicator lag, and emotional decision-making. Traditional quantitative tools rely heavily on lagging indicators or static regression rules without spatial market-structure awareness, whereas pure Large Language Model (LLM) trading agents suffer from numerical and spatial hallucinations when processing raw candlestick geometry. To bridge these limitations, we propose the \textbf{Hybrid Technical \& Price Action Agent (Hybrid TPA-Agent)}, a four-tier decoupled architecture combining (1) a deterministic Supply \& Demand (S\&D) zone engine based on swing extrema and Volume Profile, (2) a machine learning win-rate classifier (XGBoost) with non-stationary uncertainty calibration, (3) a Chain-of-Thought (CoT) LLM planner grounded in Price Action domain rules and event-triggered Corrective RAG, and (4) a risk-first execution and API fail-safe controller enforcing minimum win-rate ($W \ge W_{\min}$), Risk-to-Reward ($\mathrm{RR} \ge 2.0$), and positive mathematical expectancy ($E > 0$). We further map the system onto modern Deep Learning Success Paths (1986--2027) and outline an empirical evaluation plan against single-indicator baselines on historical OHLCV benchmarks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hybrid AI Trading Agent, Price Action, Supply and Demand Zones, XGBoost, Large Language Models, State Space Models, Conformal Prediction, Risk Management.
+\end{IEEEkeywords}
+
+\section{Introduction}
+In high-frequency and short-term financial markets (such as cryptocurrency perpetuals and intraday futures), timely decision-making relies heavily on interpreting real-time Open-High-Low-Close-Volume (OHLCV) streams and market microstructure. Non-professional traders frequently encounter severe cognitive overload when attempting to simultaneously annotate spatial market structures (Support/Resistance and Supply/Demand zones), estimate conditional breakout or bounce probabilities, and enforce strict Risk-to-Reward (RR) position sizing under emotional pressure.
+
+Existing quantitative and generative AI trading tools exhibit four critical research gaps:
+\begin{itemize}
+    \item \textbf{G1: Indicator Lag and Lack of Structural Context in Pure ML.} Traditional technical indicators (MA, RSI, MACD) suffer from inherent lag. Even when gradient-boosted decision trees such as XGBoost~\cite{chen2016xgboost} are applied to tabular features, flattening sequential candles discards long-range spatial-temporal context and induces false signals during low-liquidity sweeps.
+    \item \textbf{G2: Static Line Geometry Without Expectancy Evaluation.} Classical algorithmic support/resistance detectors based on kernel regression or local extrema~\cite{lo2000foundations} identify static price lines rather than volume-backed Supply and Demand (S\&D) zones, and fail to quantify retest win rates.
+    \item \textbf{G3: Numerical and Spatial Hallucinations in Pure LLM Agents.} Recent multi-agent financial frameworks such as TradingGPT~\cite{li2023tradinggpt} and TradingAgents~\cite{xiao2024tradingagents} excel at qualitative sentiment and news synthesis, yet LLMs lack deterministic floating-point precision and readily hallucinate spatial zone coordinates.
+    \item \textbf{G4: Non-Stationarity and Uncalibrated Confidence Under Regime Shifts.} Financial time series violate stationarity assumptions; under sudden macroeconomic black-swan events or concept drift, uncalibrated machine learning classifiers produce overconfident signals, while static rule bases fail to perceive breaking external catalysts.
+\end{itemize}
+
+To bridge these gaps, we propose the \textbf{Hybrid Technical \& Price Action Agent (Hybrid TPA-Agent)}, a four-tier decoupled architecture integrating deterministic spatial algorithms, machine learning win-rate estimation, Chain-of-Thought (CoT) LLM reasoning, and risk-first execution control. Our main contributions are summarized as follows:
+\begin{enumerate}
+    \item \textbf{Hallucination-Free Architectural Decoupling:} We strictly separate spatial coordinate computation (handled deterministically in Python) from probabilistic classification (XGBoost) and semantic market-context reasoning (CoT LLM), eliminating LLM numerical hallucinations.
+    \item \textbf{Expectancy-Driven Risk-First Filtering:} We formalize objective Stop-Loss (SL) and Take-Profit (TP) boundaries from S\&D geometry and Average True Range (ATR), enforcing dual thresholds on win probability ($W \ge W_{\min}$) and Risk-to-Reward ($\mathrm{RR} \ge 2.0$) alongside positive mathematical expectancy $E > 0$ and a three-level API fail-safe protocol.
+    \item \textbf{Open-Source Blueprint and 2026--2027 Deep Learning Upgrade Roadmap:} We release a modular specification (\texttt{dic6-Hybrid-TPA-Agent}) and map actionable upgrades along modern Deep Learning Success Paths, incorporating State Space Models (Mamba-2/S-Mamba), Adaptive Conformal Inference (ACI), and Corrective RAG (CRAG).
+\end{enumerate}
+
+\section{Related Work}
+\subsection{LLM Multi-Agent Systems and Agentic RAG (T1)}
+Chain-of-Thought (CoT) prompting~\cite{wei2022cot} demonstrated that explicit intermediate reasoning steps substantially improve multi-step inference, while ReAct~\cite{yao2023react} unified reasoning traces with external tool actions. To ground LLM outputs in external evidence, Retrieval-Augmented Generation (RAG)~\cite{lewis2020rag} pairs parametric language models with dense passage retrieval. Recent advances address retrieval noise and latency: Self-RAG~\cite{asai2024selfrag} introduces reflection tokens for on-demand retrieval and groundedness critique; Corrective RAG (CRAG)~\cite{yan2024crag} evaluates retrieved passages via a lightweight evaluator and falls back to web search when local evidence is stale or ambiguous; and Adaptive-RAG~\cite{jeong2024adaptiverag} routes queries across no-, single-, and multi-step retrieval based on complexity. In quantitative finance, TradingGPT~\cite{li2023tradinggpt} and TradingAgents~\cite{xiao2024tradingagents} coordinate specialized LLM personas (analysts, researchers, and risk managers), yet still lack deterministic S\&D zone geometry and calibrated short-term win-rate gating.
+
+\subsection{Algorithmic Price Action, Tabular ML, and Sequential SSMs (T2)}
+Lo et al.~\cite{lo2000foundations} pioneered algorithmic technical pattern recognition using nonparametric kernel regression to smooth noisy prices and extract local extrema objectively, though without volume-profile S\&D zones or downstream probabilistic filtering. For structured financial features, XGBoost~\cite{chen2016xgboost} remains a dominant baseline due to second-order regularized optimization and sparsity-aware splitting, despite treating windowed candles as flat vectors. To capture long-range temporal dependencies without Transformer $\mathcal{O}(N^2)$ overhead, Dao and Gu~\cite{dao2024mamba2} established State Space Duality (SSD) in Mamba-2, achieving linear $\mathcal{O}(N)$ complexity with 2--8$\times$ GPU speedups. Subsequent time-series architectures including S-Mamba~\cite{wang2024smamba} and TimeMachine~\cite{ahamed2024timemachine} demonstrate strong multi-scale multivariate forecasting efficiency, offering a natural temporal-encoding complement to tabular classifiers.
+
+\subsection{Uncertainty Quantification and Distribution-Shift Robustness (T3)}
+Financial markets exhibit severe heteroscedasticity and non-stationarity. Deep Ensembles~\cite{lakshminarayanan2017deep} capture aleatoric and epistemic uncertainty via multiple independently initialized networks, albeit at higher inference cost. Distribution-free Conformal Prediction~\cite{angelopoulos2023conformal} wraps any black-box predictor to provide finite-sample coverage guarantees, and Conformalized Quantile Regression (CQR)~\cite{romano2019cqr} adapts interval widths to heteroscedastic noise. Crucially for sequential financial streams that violate exchangeability, Adaptive Conformal Inference (ACI)~\cite{gibbs2021aci} dynamically updates a single miscoverage tracking parameter $\alpha_t$ online to maintain long-run target coverage under arbitrary distribution shifts.
+
+\begin{table*}[t]
+\centering
+\caption{Article Summary of Representative Literature Across Agentic Reasoning, Sequential/Quantitative Modeling, and Uncertainty Quantification}
+\label{tab:article_summary}
+\renewcommand{\arraystretch}{1.22}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}c c >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Article / Method} & \textbf{Research Problem} & \textbf{Methodology} & \textbf{Contribution} & \textbf{Limitation for Hybrid TPA-Agent} \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{T1: LLM Multi-Agent \& Agentic RAG for Reasoning and Financial Decision Making}} \\
+\midrule
+\cite{lewis2020rag} & 2020 & RAG (Lewis et al.) & Static parametric memory and hallucination in LLMs & Dense Passage Retrieval + seq2seq generator & Dynamic external knowledge grounding with provenance & Single-step static retrieval lacks numerical risk checks \\
+\cite{wei2022cot} & 2022 & Chain-of-Thought (Wei et al.) & Multi-step logic failures in standard prompting & Intermediate natural-language reasoning demonstrations & Improves complex reasoning and human interpretability & Internal CoT still hallucinates floating-point calculations \\
+\cite{yao2023react} & 2023 & ReAct (Yao et al.) & Disconnected reasoning and external tool execution & Interleaved Thought--Action--Observation loop & Synergizes planning with dynamic tool verification & No calibrated financial risk-stopping criterion \\
+\cite{li2023tradinggpt} & 2023 & TradingGPT (Li et al.) & Single-agent bias and lack of layered memory & Multi-agent debate with distinct risk personas & Demonstrates layered memory value in trading simulation & Relies on text memory without deterministic OHLCV zones \\
+\cite{asai2024selfrag} & 2024 & Self-RAG (Asai et al.) & Indiscriminate retrieval introducing noisy context & Reflection tokens for on-demand retrieval and critique & Improves factuality and controllable groundedness & Requires fine-tuning; reflection lacks numerical accuracy \\
+\cite{yan2024crag} & 2024 & Corrective RAG (Yan et al.) & Outdated or irrelevant local retrieved documents & Retrieval evaluator + web fallback + decompose-recompose & Closed-loop self-correcting retrieval pipeline & Extra web search latency requires adaptive gating \\
+\cite{jeong2024adaptiverag} & 2024 & Adaptive-RAG (Jeong et al.) & Uniform retrieval depth wastes compute or under-retrieves & Complexity classifier routing to 0/1/multi-step RAG & Balances latency and accuracy across query tiers & Routing ignores market volatility or liquidity anomalies \\
+\cite{xiao2024tradingagents} & 2024 & TradingAgents (Xiao et al.) & Siloed quantitative signals without qualitative synthesis & Institutional multi-role LLM team with risk debate & Strong structured communication and qualitative synthesis & Lacks deterministic S\&D geometry and calibrated ML gating \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{T2: Algorithmic Technical Analysis, Tabular ML, and Sequential SSM Modeling}} \\
+\midrule
+\cite{lo2000foundations} & 2000 & Tech. Analysis Foundations (Lo et al.) & Subjectivity in manual chart pattern recognition & Nonparametric Gaussian kernel smoothing + local extrema & First rigorous statistical validation of chart patterns & Identifies static lines rather than volume-backed S\&D zones \\
+\cite{chen2016xgboost} & 2016 & XGBoost (Chen \& Guestrin) & Tree boosting scalability and overfitting on tabular data & Second-order regularized objective + quantile sketch & High convergence speed and accuracy on structured features & Flattens time series, losing long-range temporal dynamics \\
+\cite{dao2024mamba2} & 2024 & Mamba-2 / SSD (Dao \& Gu) & Transformer $\mathcal{O}(N^2)$ bottleneck and SSM hardware utilization & Structured State Space Duality with block matrix ops & Linear $\mathcal{O}(N)$ complexity and 2--8$\times$ faster than Mamba-1 & Generic backbone needing financial noise-filtering interfaces \\
+\cite{wang2024smamba} & 2024 & S-Mamba (Wang et al.) & Modeling cross-variate and temporal links efficiently & Linear variate tokenization + bidirectional Mamba + FFN & Outperforms Transformers across 13 time-series benchmarks & Point forecasting lacks spatial zone rules and risk gating \\
+\cite{ahamed2024timemachine} & 2024 & TimeMachine (Ahamed \& Cheng) & Multi-scale context and channel mixing in multivariate series & Quadruple-Mamba architecture across resolutions & Linear memory scaling with strong multi-scale representations & Assumes historical continuity; blind to black-swan news \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{T3: Uncertainty Quantification and Non-Stationary Distribution-Shift Robustness}} \\
+\midrule
+\cite{lakshminarayanan2017deep} & 2017 & Deep Ensembles (Lakshminarayanan et al.) & Overconfident predictions on out-of-distribution inputs & Proper scoring rules + multi-initialization ensemble & Captures aleatoric/epistemic uncertainty and OOD signals & Multi-model inference increases short-term latency cost \\
+\cite{romano2019cqr} & 2019 & CQR (Romano et al.) & Fixed-width conformal intervals; uncalibrated quantiles & Quantile regression wrapped by split conformal calibration & Distribution-free coverage with heteroscedastic adaptivity & Assumes exchangeability; degrades under time-series shift \\
+\cite{gibbs2021aci} & 2021 & Adaptive Conformal Inference (Gibbs \& Cand\`{e}s) & Breakdown of conformal coverage under distribution shift & Online scalar feedback update on miscoverage level $\alpha_t$ & Long-run target coverage under arbitrary non-stationarity & Brief adaptation lag at sudden regime breaks without news gate \\
+\cite{angelopoulos2023conformal} & 2023 & Conformal Prediction (Angelopoulos \& Bates) & Turning black-box outputs into reliable uncertainty sets & Model-agnostic nonconformity score calibration & Rigorous finite-sample marginal coverage guarantees & Marginal coverage alone does not guarantee conditional risk \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Proposed Scheme}
+\subsection{Four-Tier Decoupled Architecture}
+As illustrated in Fig.~\ref{fig:architecture}, the proposed \textbf{Hybrid TPA-Agent} operates as a four-tier pipeline comprising eight modules:
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{Hybrid_TPA_Agent_Infographic.pdf}
+    \caption{Overview of the proposed Hybrid TPA-Agent four-tier architecture, mathematical expectancy and fail-safe protocols, and alignment with Deep Learning Success Paths (1986--2027).}
+    \label{fig:architecture}
+\end{figure*}
+
+\paragraph{Layer 1: Input \& Data Layer.}
+Module~1.1 (\textit{User Preference Block}) captures target asset $S$ (e.g., \texttt{BTCUSDT}), timeframe $\mathrm{TF}$ (e.g., \texttt{1h}), maximum risk budget $R_{\max}$, minimum win-rate threshold $W_{\min}$ (set to $0.55$ in the baseline flow and configurable up to $0.65$ in \texttt{DESIGN.md}), and minimum $\mathrm{RR}_{\min} = 2.0$. Module~1.2 (\textit{Data Ingestion Engine}) streams OHLCV windows $D_t = \{(O_i, H_i, L_i, C_i, V_i)\}_{i=t-L+1}^t$, constructing a Volume Profile to locate High Volume Nodes (HVN), Average True Range ($\mathrm{ATR}_t$), and Volume Z-scores.
+
+\paragraph{Layer 2: Core Analytical Engines.}
+Module~2.1 (\textit{Deterministic S\&D Zone Engine}) executes 100\% reproducible Python swing-high/low and HVN imbalance rules to emit structured JSON zones:
+\begin{equation}
+    \mathcal{Z}_t = \left\{ \mathcal{Z}^{\mathrm{demand}}_t,\ \mathcal{Z}^{\mathrm{supply}}_t \right\}, \qquad
+    z_k = (\mathrm{price\_low}_k,\ \mathrm{price\_high}_k,\ \mathrm{strength}_k).
+\end{equation}
+Module~2.2 (\textit{ML Win-Rate Engine}) extracts spatial-temporal features $\mathbf{x}_t = \phi(D_t, \mathcal{Z}_t)$ (optionally concatenated with a lightweight S-Mamba latent state $\mathbf{h}_t$) and evaluates the conditional breakout/bounce probability via XGBoost:
+\begin{equation}
+    \hat{W}_t = f_{\mathrm{XGB}}(\mathbf{x}_t) \in [0, 1].
+\end{equation}
+To guard against non-stationary overconfidence, an online ACI calibration wrapper~\cite{gibbs2021aci} tracks the effective error level $\alpha_t$ over recent outcomes to derive a conservative lower bound $W_t^{\mathrm{cal}}$.
+
+\paragraph{Layer 3: LLM Reasoning \& Domain Knowledge Layer.}
+A pre-reasoning confidence gate filters out setups with $\hat{W}_t < W_{\min}$ as \texttt{Low Conf}, saving LLM inference latency. Qualified setups pass to Module~3.2 (\textit{Planner \& Reasoning Agent}), which fuses $(C_t, \mathcal{Z}_t, \hat{W}_t)$ with Price Action rules from Module~3.1 (\textit{Domain Knowledge Base}, covering S/R Flip, Hammer/Pinbar liquidity sweeps, and lower-timeframe ChoCh). When anomalous volume spikes ($\text{Z-score} > 3.0$) occur, an Adaptive/Corrective RAG branch fetches real-time macro/news catalysts to abort black-swan false bounces.
+
+\paragraph{Layer 4: Risk Management \& Output Layer.}
+Module~4.1 (\textit{Decision \& Risk Engine}) applies a risk-first protocol: anchoring Stop-Loss ($\mathrm{SL}_t$) outside the demand zone with an ATR buffer $\lambda \cdot \mathrm{ATR}_t$, setting Take-Profit ($\mathrm{TP}_t$) toward the opposing supply zone, and computing Risk-to-Reward ($\mathrm{RR}_t$), mathematical expectancy ($E_t$), and position size ($Q_t$):
+\begin{equation}
+    \mathrm{RR}_t = \frac{|\mathrm{TP}_t - \mathrm{Entry}_t|}{|\mathrm{Entry}_t - \mathrm{SL}_t|}, \quad
+    E_t = \hat{W}_t \cdot \mathrm{RR}_t - (1 - \hat{W}_t), \quad
+    Q_t = \frac{R_{\max}}{|\mathrm{Entry}_t - \mathrm{SL}_t|}.
+\end{equation}
+Only setups satisfying $\hat{W}_t \ge W_{\min}$, $\mathrm{RR}_t \ge 2.0$ (ensuring $E_t > 0$), and healthy API telemetry ($\text{delay} \le 2\text{ s}$) receive \texttt{APPROVED}; otherwise the system returns \texttt{WAIT/NO\_TRADE} with explicit diagnostic rationale. Under API degradation, a three-level fail-safe freezes new signals ($\text{delay} > 2\text{ s}$), places server-side hard stops, and triggers emergency circuit-breaking ($\text{disconnect} > 30\text{ s}$). Module~4.2 (\textit{Output Interface}) presents the complete evidence chain for Human-in-the-Loop (HITL) confirmation, as formalized in Algorithm~\ref{alg:hybrid_tpa}.
+
+\begin{algorithm}[t]
+\caption{Hybrid TPA-Agent Decision Pipeline}
+\label{alg:hybrid_tpa}
+\begin{algorithmic}[1]
+\Require Asset $S$, Timeframe $\mathrm{TF}$, Risk Budget $R_{\max}$, Thresholds $(W_{\min}, \mathrm{RR}_{\min})$
+\Ensure Actionable Trade Report $R \in \{\texttt{APPROVED}, \texttt{WAIT/NO\_TRADE}\}$
+\State $D_t \gets \textsc{FetchOHLCV}(S, \mathrm{TF})$
+\State $\mathcal{Z}_t^{\mathrm{demand}}, \mathcal{Z}_t^{\mathrm{supply}} \gets \textsc{DetectZones}(D_t)$ \Comment{Deterministic Python engine}
+\State $\mathbf{x}_t \gets \textsc{ExtractFeatures}(D_t, \mathcal{Z}_t^{\mathrm{demand}}, \mathcal{Z}_t^{\mathrm{supply}})$
+\State $\hat{W}_t \gets \textsc{PredictWinRateXGB}(\mathbf{x}_t)$
+\If{$\hat{W}_t < W_{\min}$}
+    \State \Return $\textsc{Report}(\texttt{WAIT/NO\_TRADE}, \text{reason=``Low Conf''})$
+\EndIf
+\State $\mathcal{K}_t \gets \textsc{RetrieveKnowledge}(D_t, \text{adaptive\_crag}=\text{True})$
+\State $\mathrm{plan} \gets \textsc{PlannerAgentCoT}(C_t, \mathcal{Z}_t, \hat{W}_t, \mathcal{K}_t)$
+\State Compute $\mathrm{SL}_t, \mathrm{TP}_t, \mathrm{RR}_t, E_t, Q_t$ via Eq.~(3)
+\If{$\mathrm{plan.valid}$ \textbf{and} $\mathrm{RR}_t \ge \mathrm{RR}_{\min}$ \textbf{and} $E_t > 0$ \textbf{and} $\textsc{ApiHealthy}()$}
+    \State \Return $\textsc{Report}(\texttt{APPROVED}, C_t, \mathrm{SL}_t, \mathrm{TP}_t, Q_t, \mathrm{plan.evidence})$
+\Else
+    \State \Return $\textsc{Report}(\texttt{WAIT/NO\_TRADE}, \text{reason=``Risk/Expectancy/API Gate''})$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Evaluation Plan and Future Integration}
+To validate the proposed framework empirically, our case study evaluation benchmarks Hybrid TPA-Agent on historical OHLCV datasets against conventional single-indicator strategies (e.g., Moving Average crossover and RSI). Performance is assessed along three core dimensions: (i) win-rate prediction accuracy and calibration error, (ii) realized Risk-to-Reward ratio ($\mathrm{RR}$), and (iii) Maximum Drawdown ($\mathrm{MDD}$). Along the 2026--2027 Deep Learning Success Paths roadmap, future iterations will integrate Regime-Aware Mixture-of-Experts (MoE) routing and Active Data Selection to further suppress low-liquidity fakeouts while maintaining capital utilization.
+
+\begin{thebibliography}{99}
+\bibitem{lewis2020rag}
+P. Lewis \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2020.
+
+\bibitem{wei2022cot}
+J. Wei \textit{et al.}, ``Chain-of-thought prompting elicits reasoning in large language models,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2022, pp. 24824--24837.
+
+\bibitem{yao2023react}
+S. Yao \textit{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2023.
+
+\bibitem{li2023tradinggpt}
+Y. Li, Y. Yu, H. Li, Z. Chen, and K. Khashanah, ``TradingGPT: Multi-agent system with layered memory and distinct characters for enhanced financial trading performance,'' \textit{arXiv preprint arXiv:2309.03736}, 2023.
+
+\bibitem{asai2024selfrag}
+A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi, ``Self-RAG: Learning to retrieve, generate, and critique through self-reflection,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2024.
+
+\bibitem{yan2024crag}
+S.-Q. Yan, J.-C. Gu, Y. Zhu, and Z.-H. Ling, ``Corrective retrieval augmented generation,'' \textit{arXiv preprint arXiv:2401.15884}, 2024.
+
+\bibitem{jeong2024adaptiverag}
+S. Jeong, J. Baek, S. Cho, S. J. Hwang, and J. C. Park, ``Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity,'' in \textit{Proc. NAACL}, 2024.
+
+\bibitem{xiao2024tradingagents}
+Y. Xiao, E. Sun, D. Luo, and W. Wang, ``TradingAgents: Multi-agents LLM financial trading framework,'' \textit{arXiv preprint arXiv:2412.20138}, 2024.
+
+\bibitem{lo2000foundations}
+A. W. Lo, H. Mamaysky, and J. Wang, ``Foundations of technical analysis: Computational algorithms, statistical inference, and empirical implementation,'' \textit{J. Finance}, vol. 55, no. 4, pp. 1705--1765, 2000.
+
+\bibitem{chen2016xgboost}
+T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. ACM SIGKDD Int. Conf. Knowl. Discov. Data Min.}, 2016, pp. 785--794.
+
+\bibitem{dao2024mamba2}
+T. Dao and A. Gu, ``Transformers are SSMs: Generalized models and efficient algorithms through structured state space duality,'' in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, 2024.
+
+\bibitem{wang2024smamba}
+Z. Wang \textit{et al.}, ``Is Mamba effective for time series forecasting?'' \textit{arXiv preprint arXiv:2403.11144}, 2024.
+
+\bibitem{ahamed2024timemachine}
+M. A. Ahamed and Q. Cheng, ``TimeMachine: A time series is worth 4 Mambas for long-term forecasting,'' in \textit{Proc. Eur. Conf. Artif. Intell. (ECAI)}, 2024.
+
+\bibitem{lakshminarayanan2017deep}
+B. Lakshminarayanan, A. Pritzel, and C. Blundell, ``Simple and scalable predictive uncertainty estimation using deep ensembles,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017.
+
+\bibitem{romano2019cqr}
+Y. Romano, E. Patterson, and E. J. Cand\`{e}s, ``Conformalized quantile regression,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019.
+
+\bibitem{gibbs2021aci}
+I. Gibbs and E. J. Cand\`{e}s, ``Adaptive conformal inference under distribution shift,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2021.
+
+\bibitem{angelopoulos2023conformal}
+A. N. Angelopoulos and S. Bates, ``Conformal prediction: A gentle introduction,'' \textit{Found. Trends Mach. Learn.}, vol. 16, no. 4, pp. 494--591, 2023.
+\end{thebibliography}
+
+\end{document}

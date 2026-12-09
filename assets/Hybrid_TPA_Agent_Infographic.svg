@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="infographic-svg" width="1280" height="780" viewBox="0 0 1280 780" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a" />
+            <stop offset="100%" stop-color="#111827" />
+          </linearGradient>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+          </marker>
+          <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect x="0" y="0" width="1280" height="780" rx="14" fill="url(#bgGrad)" />
+
+        <!-- Header Banner -->
+        <rect x="24" y="18" width="1232" height="66" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.2" />
+        <text x="44" y="45" fill="#f8fafc" font-size="19" font-weight="700">Hybrid Technical &amp; Price Action Agent (Hybrid TPA-Agent) — Proposed Scheme</text>
+        <text x="44" y="68" fill="#94a3b8" font-size="12.5">四層八模組分塊架構與 Deep Learning Success Paths (1986–2027) 技術對應藍圖</text>
+
+        <rect x="892" y="31" width="186" height="28" rx="14" fill="#083344" stroke="#22d3ee" stroke-width="1" />
+        <text x="985" y="49" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="600">Zero Numerical Hallucination</text>
+        <rect x="1088" y="31" width="152" height="28" rx="14" fill="#2e1065" stroke="#a78bfa" stroke-width="1" />
+        <text x="1164" y="49" text-anchor="middle" fill="#ddd6fe" font-size="11" font-weight="600">HITL + Risk-First Control</text>
+
+        <!-- ==================== TIER 1: INPUT & DATA ==================== -->
+        <g id="tier-1" class="tier-group">
+          <rect x="24" y="102" width="276" height="432" rx="12" fill="#0b1324" stroke="#0891b2" stroke-width="1.5" />
+          <rect x="24" y="102" width="276" height="40" rx="12" fill="#083344" />
+          <text x="162" y="127" text-anchor="middle" fill="#67e8f9" font-size="14" font-weight="700">Layer 1 · Input &amp; Data Layer</text>
+
+          <rect x="44" y="152" width="236" height="24" rx="12" fill="#164e63" />
+          <text x="162" y="168" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="600">Success Path: Data Engineering</text>
+
+          <!-- Module 1.1 -->
+          <rect x="40" y="188" width="244" height="142" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="56" y="212" fill="#22d3ee" font-size="13" font-weight="700">1.1 User Preference Block</text>
+          <text x="56" y="234" fill="#cbd5e1" font-size="12">• 交易標的 S（如 BTCUSDT）與 TF</text>
+          <text x="56" y="255" fill="#cbd5e1" font-size="12">• 單筆風險上限 R_max 與資金比例</text>
+          <text x="56" y="276" fill="#cbd5e1" font-size="12">• 勝率門檻 W_min (0.55 / 0.65)</text>
+          <text x="56" y="297" fill="#cbd5e1" font-size="12">• 最低風報比限制 RR ≥ 2.0</text>
+          <text x="56" y="318" fill="#64748b" font-size="11">輸出：風控與目標參數組態</text>
+
+          <line x1="162" y1="330" x2="162" y2="354" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)" />
+
+          <!-- Module 1.2 -->
+          <rect x="40" y="358" width="244" height="158" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="56" y="382" fill="#22d3ee" font-size="13" font-weight="700">1.2 Data Ingestion Engine</text>
+          <text x="56" y="404" fill="#cbd5e1" font-size="12">• 即時與歷史多週期 OHLCV 串流</text>
+          <text x="56" y="425" fill="#cbd5e1" font-size="12">• Volume Profile 與 HVN 量能節點</text>
+          <text x="56" y="446" fill="#cbd5e1" font-size="12">• 波動與異常指標：ATR, Vol Z-score</text>
+          <rect x="54" y="462" width="216" height="40" rx="6" fill="#0f172a" stroke="#0e7490" stroke-dasharray="3 2" />
+          <text x="62" y="479" fill="#67e8f9" font-size="10.2" font-weight="600">2026+ 演進：Active Data Selection</text>
+          <text x="62" y="495" fill="#94a3b8" font-size="10.2">過濾低流動性掃盤雜訊與極端異常 K 線</text>
+        </g>
+
+        <!-- ==================== TIER 2: CORE ANALYTICAL ==================== -->
+        <g id="tier-2" class="tier-group">
+          <rect x="334" y="102" width="286" height="432" rx="12" fill="#0a1622" stroke="#10b981" stroke-width="1.5" />
+          <rect x="334" y="102" width="286" height="40" rx="12" fill="#064e3b" />
+          <text x="477" y="127" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">Layer 2 · Core Analytical Engines</text>
+
+          <rect x="350" y="152" width="254" height="24" rx="12" fill="#065f46" />
+          <text x="477" y="168" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="600">Paths: Hybrid Arch &amp; Sequential Modeling</text>
+
+          <!-- Module 2.1 -->
+          <rect x="350" y="188" width="254" height="142" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="366" y="212" fill="#34d399" font-size="13" font-weight="700">2.1 Deterministic S&amp;D Zone Engine</text>
+          <text x="366" y="234" fill="#cbd5e1" font-size="12">• 100% 可重現 Python 確定性演算法</text>
+          <text x="366" y="255" fill="#cbd5e1" font-size="12">• Swing High/Low + HVN 買賣失衡區</text>
+          <text x="366" y="276" fill="#cbd5e1" font-size="12">• 輸出標準化 JSON 供需區與強度</text>
+          <rect x="364" y="288" width="226" height="30" rx="6" fill="#052e16" stroke="#15803d" />
+          <text x="477" y="307" text-anchor="middle" fill="#86efac" font-size="11" font-weight="600">解耦鐵律：禁止 LLM 直接計算座標</text>
+
+          <!-- Module 2.2 -->
+          <rect x="350" y="358" width="254" height="158" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="366" y="382" fill="#34d399" font-size="13" font-weight="700">2.2 ML Win-Rate Engine</text>
+          <text x="366" y="404" fill="#cbd5e1" font-size="12">• XGBoost 預測突破 / 反彈勝率 Ŵ</text>
+          <text x="366" y="425" fill="#cbd5e1" font-size="12">• 特徵：SNR 距離、量價比、ATR 波動</text>
+          <text x="366" y="446" fill="#cbd5e1" font-size="12">• 勝率未達門檻 → 標記 Low Conf 過濾</text>
+          <rect x="364" y="462" width="226" height="40" rx="6" fill="#0f172a" stroke="#059669" stroke-dasharray="3 2" />
+          <text x="374" y="479" fill="#6ee7b7" font-size="11" font-weight="600">2026+ 演進：S-Mamba + ACI 校準</text>
+          <text x="374" y="495" fill="#94a3b8" font-size="10.5">O(N) 時序編碼融合 + 線上動態覆蓋下界</text>
+        </g>
+
+        <!-- ==================== TIER 3: LLM REASONING ==================== -->
+        <g id="tier-3" class="tier-group">
+          <rect x="654" y="102" width="286" height="432" rx="12" fill="#18130a" stroke="#f59e0b" stroke-width="1.5" />
+          <rect x="654" y="102" width="286" height="40" rx="12" fill="#78350f" />
+          <text x="797" y="127" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">Layer 3 · LLM Reasoning &amp; KB</text>
+
+          <rect x="670" y="152" width="254" height="24" rx="12" fill="#92400e" />
+          <text x="797" y="168" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="600">Path: Agentic Reasoning &amp; RAG</text>
+
+          <!-- Module 3.1 -->
+          <rect x="670" y="188" width="254" height="142" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="686" y="212" fill="#fbbf24" font-size="13" font-weight="700">3.1 Domain Knowledge Base</text>
+          <text x="686" y="234" fill="#cbd5e1" font-size="12">• S/R Flip 支撐壓力轉換規則</text>
+          <text x="686" y="255" fill="#cbd5e1" font-size="12">• 假突破形態（Hammer/Pinbar/ChoCh）</text>
+          <text x="686" y="276" fill="#cbd5e1" font-size="12">• 風險優先與動態 RR 結構準則</text>
+          <rect x="684" y="288" width="226" height="30" rx="6" fill="#271907" stroke="#d97706" stroke-dasharray="3 2" />
+          <text x="797" y="307" text-anchor="middle" fill="#fcd34d" font-size="10.8" font-weight="600">演進：CRAG 事件驅動即時新聞檢索</text>
+
+          <line x1="797" y1="330" x2="797" y2="354" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)" />
+
+          <!-- Module 3.2 -->
+          <rect x="670" y="358" width="254" height="158" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="686" y="382" fill="#fbbf24" font-size="13" font-weight="700">3.2 Planner &amp; Reasoning Agent</text>
+          <text x="686" y="404" fill="#cbd5e1" font-size="12">• 組裝價格座標 JSON + 勝率 Ŵ</text>
+          <text x="686" y="425" fill="#cbd5e1" font-size="12">• Chain-of-Thought (CoT) 多維推理</text>
+          <text x="686" y="446" fill="#cbd5e1" font-size="12">• 鑑別有效回測 vs. 掃盤流動性陷阱</text>
+          <text x="686" y="472" fill="#fde68a" font-size="11" font-weight="600">輸出：具備結構依據之交易計畫與證據鏈</text>
+          <text x="686" y="494" fill="#94a3b8" font-size="10.5">（遇黑天鵝宏觀利空異常則觸發拒絕訊號）</text>
+        </g>
+
+        <!-- ==================== TIER 4: RISK & OUTPUT ==================== -->
+        <g id="tier-4" class="tier-group">
+          <rect x="974" y="102" width="282" height="432" rx="12" fill="#130f26" stroke="#8b5cf6" stroke-width="1.5" />
+          <rect x="974" y="102" width="282" height="40" rx="12" fill="#4c1d95" />
+          <text x="1115" y="127" text-anchor="middle" fill="#ddd6fe" font-size="14" font-weight="700">Layer 4 · Risk &amp; Output Layer</text>
+
+          <rect x="990" y="152" width="250" height="24" rx="12" fill="#5b21b6" />
+          <text x="1115" y="168" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="600">Path: Uncertainty &amp; Fail-Safe Control</text>
+
+          <!-- Module 4.1 -->
+          <rect x="990" y="188" width="250" height="142" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="1006" y="212" fill="#a78bfa" font-size="13" font-weight="700">4.1 Decision &amp; Risk Engine</text>
+          <text x="1006" y="234" fill="#cbd5e1" font-size="12">• 風險優先：SL = 供需邊界 ± λ·ATR</text>
+          <text x="1006" y="255" fill="#cbd5e1" font-size="12">• 倉位計算：Q = R_max / |Entry − SL|</text>
+          <text x="1006" y="276" fill="#cbd5e1" font-size="12">• 強制檢驗：RR ≥ 2.0 且 E &gt; 0</text>
+          <rect x="1004" y="288" width="222" height="30" rx="6" fill="#2e1065" stroke="#7c3aed" />
+          <text x="1115" y="307" text-anchor="middle" fill="#ddd6fe" font-size="11" font-weight="600">API 監控：延遲 &gt;2s 凍結 / &gt;30s 熔斷</text>
+
+          <line x1="1115" y1="330" x2="1115" y2="354" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowViolet)" />
+
+          <!-- Module 4.2 -->
+          <rect x="990" y="358" width="250" height="158" rx="10" fill="#1e293b" stroke="#334155" />
+          <text x="1006" y="382" fill="#a78bfa" font-size="13" font-weight="700">4.2 Output &amp; HITL Interface</text>
+          <text x="1006" y="406" fill="#34d399" font-size="11.5" font-weight="700">✓ APPROVED：Entry / SL / TP / Q</text>
+          <text x="1006" y="428" fill="#fb7185" font-size="11.3" font-weight="700">✕ WAIT / NO_TRADE：拒絕原因報告</text>
+          <text x="1006" y="454" fill="#cbd5e1" font-size="11.5">• 附完整 CoT 證據鏈與期望值拆解</text>
+          <text x="1006" y="475" fill="#cbd5e1" font-size="11.5">• Human-in-the-Loop 一鍵確認下單</text>
+          <text x="1006" y="497" fill="#94a3b8" font-size="10.5">評估指標：勝率準確率 / RR / MDD</text>
+        </g>
+
+        <!-- Inter-tier arrows & badges rendered above tier boxes for clean layering -->
+        <path d="M 284 415 L 342 260" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)" />
+        <path d="M 284 445 L 342 445" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)" />
+        <path d="M 604 260 L 664 405" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)" />
+        <path d="M 604 440 L 664 440" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)" />
+        <path d="M 924 415 L 984 260" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)" />
+        <rect x="613" y="409" width="48" height="21" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.2" />
+        <text x="637" y="423" text-anchor="middle" fill="#a7f3d0" font-size="9.5" font-weight="700">W ≥ 門檻</text>
+
+        <!-- ==================== BOTTOM LEFT: GATE & FAIL-SAFE ==================== -->
+        <g id="bottom-risk" class="tier-group">
+          <rect x="24" y="554" width="600" height="204" rx="12" fill="#111827" stroke="#334155" stroke-width="1.3" />
+          <text x="44" y="582" fill="#f8fafc" font-size="14.5" font-weight="700">數學期望值門檻與三級安全降級協議（Risk-First &amp; Fail-Safe）</text>
+
+          <rect x="44" y="596" width="560" height="44" rx="8" fill="#1e293b" stroke="#475569" />
+          <text x="58" y="623" fill="#fbbf24" font-size="13.5" font-weight="700">E = W × RR − (1 − W) &gt; 0</text>
+          <text x="242" y="623" fill="#cbd5e1" font-size="11.2">門檻：W ≥ 0.55（嚴格 0.65）且 RR ≥ 2.0 → 僅放行正期望</text>
+
+          <!-- 3 Levels -->
+          <rect x="44" y="654" width="176" height="86" rx="8" fill="#172554" stroke="#3b82f6" />
+          <text x="58" y="677" fill="#93c5fd" font-size="12.5" font-weight="700">Level 1 · 延遲 &gt; 2s</text>
+          <text x="58" y="698" fill="#e2e8f0" font-size="11.5">立即凍結產生新交易訊號</text>
+          <text x="58" y="718" fill="#94a3b8" font-size="10.5">避免過期價格滑點進場</text>
+
+          <rect x="236" y="654" width="176" height="86" rx="8" fill="#422006" stroke="#f59e0b" />
+          <text x="250" y="677" fill="#fcd34d" font-size="12.5" font-weight="700">Level 2 · 在途防護</text>
+          <text x="250" y="698" fill="#e2e8f0" font-size="11.5">硬性 SL 預掛交易所伺服器</text>
+          <text x="250" y="718" fill="#94a3b8" font-size="10.5">本地斷線仍保底層止損</text>
+
+          <rect x="428" y="654" width="176" height="86" rx="8" fill="#4c0519" stroke="#f43f5e" />
+          <text x="442" y="677" fill="#fda4af" font-size="12.5" font-weight="700">Level 3 · 斷流 &gt; 30s</text>
+          <text x="442" y="698" fill="#e2e8f0" font-size="11.5">觸發熔斷警報與緊急平倉</text>
+          <text x="442" y="718" fill="#94a3b8" font-size="10.5">防止黑天鵝事件穿倉</text>
+        </g>
+
+        <!-- ==================== BOTTOM RIGHT: DL SUCCESS PATHS MATRIX ==================== -->
+        <g id="bottom-paths" class="tier-group">
+          <rect x="644" y="554" width="612" height="204" rx="12" fill="#111827" stroke="#334155" stroke-width="1.3" />
+          <text x="664" y="582" fill="#f8fafc" font-size="14.5" font-weight="700">Deep Learning Success Paths (1986–2027) 技術路徑對應矩陣</text>
+
+          <!-- Row 1 -->
+          <rect x="664" y="598" width="280" height="68" rx="8" fill="#064e3b" fill-opacity="0.45" stroke="#10b981" />
+          <text x="678" y="620" fill="#6ee7b7" font-size="12.5" font-weight="700">P1 · Model / Hybrid Architecture</text>
+          <text x="678" y="639" fill="#e2e8f0" font-size="11.2">現有：確定性 S&amp;D + XGBoost + LLM 解耦</text>
+          <text x="678" y="656" fill="#94a3b8" font-size="10.5">2026+ 演進：Regime-Aware MoE 盤勢路由</text>
+
+          <!-- Row 2 -->
+          <rect x="956" y="598" width="280" height="68" rx="8" fill="#083344" fill-opacity="0.6" stroke="#22d3ee" />
+          <text x="970" y="620" fill="#67e8f9" font-size="12.5" font-weight="700">P2 · Sequential Modeling</text>
+          <text x="970" y="639" fill="#e2e8f0" font-size="11.2">現有：多時間框架 OHLCV 技術特徵工程</text>
+          <text x="970" y="656" fill="#94a3b8" font-size="10.5">2026+ 演進：Mamba-2 / S-Mamba O(N) 編碼</text>
+
+          <!-- Row 3 -->
+          <rect x="664" y="678" width="280" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" />
+          <text x="678" y="699" fill="#7dd3fc" font-size="12.5" font-weight="700">Data Engineering &amp; Representation</text>
+          <text x="678" y="718" fill="#e2e8f0" font-size="11.2">Volume Profile HVN + Active Data Selection</text>
+          <text x="678" y="734" fill="#94a3b8" font-size="10.5">合成黑天鵝壓力資料 / 價格行為嵌入</text>
+
+          <!-- Row 4 -->
+          <rect x="956" y="678" width="280" height="64" rx="8" fill="#2e1065" fill-opacity="0.6" stroke="#a78bfa" />
+          <text x="970" y="699" fill="#ddd6fe" font-size="12.5" font-weight="700">Agentic RAG &amp; Uncertainty (UQ)</text>
+          <text x="970" y="718" fill="#e2e8f0" font-size="11.2">CoT + CRAG 即時新聞檢索與異常熔斷</text>
+          <text x="970" y="734" fill="#94a3b8" font-size="10.5">ACI 線上保形推論防止非平穩過度自信</text>
+        </g>
+      </svg>
